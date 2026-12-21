@@ -18,6 +18,8 @@ armory install ligolo-start --armory oscp-ligolo --force
 
 `configure_client.py` pins this repository's public key and GitHub release URL, preserving other Armories. It installs a helper that reads your existing GitHub CLI login. Sliver's `armory add --authcmd` validates before it runs the helper, so direct first-time registration fails for a private repository. The setup command writes no token to disk, but later Sliver Armory changes may save the current authorization header in `~/.sliver-client/armories.json`; keep that file private. The signing key is never published.
 
+Avoid `armory info` while authenticated: Sliver prints the current authorization header in its output.
+
 ## Build and serve locally
 
 From this directory:
