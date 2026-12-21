@@ -1,23 +1,22 @@
 # Private Ligolo Armory
 
-This is a private, signed Sliver Armory catalog for the Windows x64 Ligolo agent. It uses Sliver's normal `armory add` and `armory install` commands. The package and index are signed with Minisign. The signing key stays outside this workspace at `~/.config/oscp-ligolo-armory/minisign.key`.
+This is a private, signed Sliver Armory catalog for the Windows x64 Ligolo agent. It installs through Sliver's `armory install`. The package and index are signed with Minisign. The signing key stays outside this workspace at `~/.config/oscp-ligolo-armory/minisign.key`.
 
 ## Install from the private GitHub release
 
-The release contains a signed Armory index and extension package. On Kali, install the small authentication helper once; it reads the token from your existing GitHub CLI login without putting a token in the command line:
+The release contains a signed Armory index and extension package. Clone this private repository on Kali, sign in with GitHub CLI (`gh` or `gh.exe`), then run:
 
 ```sh
-install -m 700 auth_github.sh ~/.local/bin/oscp-armory-auth
+python3 configure_client.py
 ```
 
-In the Sliver console:
+Restart the Sliver client. In its console:
 
 ```text
-armory add oscp-ligolo --url https://api.github.com/repos/dimasma0305/oscp-ligolo-armory/releases --pubkey RWT2KOLEdDvTpXUQ4R3mAFL3G0tReNsKaSe+9hHenutxqtl+0aGZNbrc --authcmd /home/kali/.local/bin/oscp-armory-auth
-armory install ligolo-start --armory oscp-ligolo
+armory install ligolo-start --armory oscp-ligolo --force
 ```
 
-Sliver saves its Armory configuration locally, including the current authorization header. Keep `~/.sliver-client/armories.json` private. The signing key is never published.
+`configure_client.py` pins this repository's public key and GitHub release URL, preserving other Armories. It installs a helper that reads your existing GitHub CLI login. Sliver's `armory add --authcmd` validates before it runs the helper, so direct first-time registration fails for a private repository. The setup command writes no token to disk, but later Sliver Armory changes may save the current authorization header in `~/.sliver-client/armories.json`; keep that file private. The signing key is never published.
 
 ## Build and serve locally
 
