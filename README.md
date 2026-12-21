@@ -1,47 +1,15 @@
-# Private Ligolo Armory
+# Ligolo Armory
 
-This is a private, signed Sliver Armory catalog for the Windows x64 Ligolo agent. It installs through Sliver's `armory install`. The package and index are signed with Minisign. The signing key stays outside this workspace at `~/.config/oscp-ligolo-armory/minisign.key`.
+This public, signed Sliver Armory release contains a Windows x64 Ligolo agent. Sliver verifies the Minisign signatures before installing it. The private signing key stays outside this repository.
 
-## Install from the private GitHub release
-
-The release contains a signed Armory index and extension package. Clone this private repository on Kali, sign in with GitHub CLI (`gh` or `gh.exe`), then run:
-
-```sh
-python3 configure_client.py
-```
-
-Restart the Sliver client. In its console:
+## Install in Sliver
 
 ```text
-armory install ligolo-start --armory oscp-ligolo --force
-```
-
-`configure_client.py` pins this repository's public key and GitHub release URL, preserving other Armories. It installs a helper that reads your existing GitHub CLI login. Sliver's `armory add --authcmd` validates before it runs the helper, so direct first-time registration fails for a private repository. The setup command writes no token to disk, but later Sliver Armory changes may save the current authorization header in `~/.sliver-client/armories.json`; keep that file private. The signing key is never published.
-
-Avoid `armory info` while authenticated: Sliver prints the current authorization header in its output.
-
-## Build and serve locally
-
-From this directory:
-
-```sh
-python3 build_armory.py --agent /path/to/windows/agent.exe
-python3 -m http.server 18376 --bind 127.0.0.1 --directory dist
-```
-
-The build prints the public key. Keep the HTTP server running while installing or updating. The build embeds the supplied agent in `ligolo.dll` and writes the signed package and index to `dist/`. In the OSCP workspace, `--agent` may be omitted because it defaults to `tools/ligolo-ng-0.9.2/agent.exe`.
-
-For a GitHub release, build with `--github-repo OWNER/REPO`, then upload `dist/armory.json`, `dist/armory.minisig`, `dist/ligolo-start.tar.gz`, and `dist/ligolo-start.minisig` as release assets. This puts the GitHub release URL in the signed index. The private signing key stays in `~/.config/oscp-ligolo-armory/minisign.key`.
-
-## Install from the local catalog
-
-```text
-armory add oscp-ligolo --url http://127.0.0.1:18376/index.json --pubkey <PUBLIC_KEY>
+armory add oscp-ligolo --url https://api.github.com/repos/dimasma0305/oscp-ligolo-armory/releases --pubkey RWT2KOLEdDvTpXUQ4R3mAFL3G0tReNsKaSe+9hHenutxqtl+0aGZNbrc
 armory install ligolo-start --armory oscp-ligolo
-extensions
 ```
 
-The catalog contains one package that provides `ligolo-start`, `ligolo-status`, and `ligolo-stop`. After selecting a Windows x64 session:
+The package provides `ligolo-start`, `ligolo-status`, and `ligolo-stop`. Select a Windows x64 session, then start the agent with your current Kali VPN address:
 
 ```text
 use <SESSION_ID>
@@ -50,4 +18,14 @@ ligolo-status
 ligolo-stop
 ```
 
-The selected implant starts a separate Windows Ligolo agent process. Run the Ligolo proxy and manage tunnels from Kali. Rebuild and use `armory install ligolo-start --armory oscp-ligolo --force` to update the extension.
+Run the Ligolo proxy and manage tunnels separately on Kali. Installing this Armory needs no local HTTP server, authentication helper, or local `agent.exe`.
+
+## Build a new signed release
+
+On Kali, with MinGW and Minisign installed:
+
+```sh
+python3 build_armory.py --github-repo dimasma0305/oscp-ligolo-armory --agent /path/to/windows/agent.exe
+```
+
+The build embeds the supplied agent in `ligolo.dll`. Upload `dist/armory.json`, `dist/armory.minisig`, `dist/ligolo-start.tar.gz`, and `dist/ligolo-start.minisig` as release assets. The signing key is kept at `~/.config/oscp-ligolo-armory/minisign.key` and is never included in the release. The release URL and public key are the two fixed identifiers used to find and verify this Armory; lab IPs and credentials are supplied at runtime.
